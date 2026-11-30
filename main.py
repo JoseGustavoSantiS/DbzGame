@@ -94,14 +94,12 @@ class Jogo:
                     pygame.K_UP,
                 ):
                     self.goku.pular()
-                elif event.type == self.OBSTACULO_EVENT:
-                    self.obstaculos.append(Obstaculo(self.settings))
-
                 elif event.type == pygame.KEYDOWN and event.key == pygame.K_k:
                     kame = self.goku.atirar()
                     if kame:
                         self.kamehamehas.append(kame)
-
+                elif event.type == self.OBSTACULO_EVENT:
+                    self.obstaculos.append(Obstaculo(self.settings))
                 elif event.type == self.ESFERA_EVENT:
                     self.esferas.append(EsferaDragao(self.settings))
 
@@ -120,15 +118,16 @@ class Jogo:
             esf.update()
         self.esferas = [esf for esf in self.esferas if not esf.fora_da_tela()]
 
-       for kame in self.kamehamehas:
-           kame.update()
+        for kame in self.kamehamehas:
+            kame.update()
         self.kamehamehas = [k for k in self.kamehamehas if not k.fora_da_tela()]
 
         agora = pygame.time.get_ticks()
         if agora - self.ultimo_tick_score >= 100:
-           self.score += 1
-           self.ultimo_tick_score = agora
+            self.score += 1
+            self.ultimo_tick_score = agora
 
+        # Colisão Kamehameha x obstáculo
         for kame in self.kamehamehas[:]:
             for obs in self.obstaculos[:]:
                 if kame.rect.colliderect(obs.rect):
@@ -167,11 +166,13 @@ class Jogo:
             obs.desenhar(self.tela)
         for esf in self.esferas:
             esf.desenhar(self.tela)
+        for kame in self.kamehamehas:
+            kame.desenhar(self.tela)
         self.goku.desenhar(self.tela)
 
         if self.estado == "JOGANDO":
             self.hud.desenhar_hud(
-                self.tela, self.score, self.esferas_coletadas, self.goku.vidas
+                self.tela, self.score, self.esferas_coletadas, self.goku.vidas, self.goku.ki
             )
         elif self.estado == "MENU":
             self.hud.desenhar_menu(self.tela, self.botao_play)
