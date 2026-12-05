@@ -35,9 +35,18 @@ def carregar_sprite_proporcional(
         if bbox.width > 0 and bbox.height > 0:
             img = img.subsurface(bbox).copy()
 
+        # Mantém a proporção baseada na altura
         proporcao = altura_alvo / img.get_height()
         largura_alvo = max(1, int(img.get_width() * proporcao))
-        return pygame.transform.scale(img, (largura_alvo, altura_alvo))
+        img_redimensionada = pygame.transform.scale(img, (largura_alvo, altura_alvo))
+
+        # Garante largura mínima sem cortar sprites mais largos (aura / Kamehameha)
+        tamanho_caixa = max(largura_alvo, int(altura_alvo * 0.9))
+        superficie_padrao = pygame.Surface((tamanho_caixa, altura_alvo), pygame.SRCALPHA)
+
+        offset_x = (tamanho_caixa - largura_alvo) // 2
+        superficie_padrao.blit(img_redimensionada, (offset_x, 0))
+        return superficie_padrao
 
     print(f"[AVISO] Imagem não encontrada: {caminho}")
     surf = pygame.Surface((int(altura_alvo * 0.85), altura_alvo), pygame.SRCALPHA)
@@ -114,6 +123,17 @@ class Goku:
             cfg["kamehameha"], altura, (80, 190, 255)
         )
         self.frame_index = 0
+
+        if hasattr(self, "rect"):
+            if self.modo == "parado":
+                self.image = self.frame_parado
+            elif self.modo == "kamehameha":
+                self.image = self.frame_kamehameha
+            else:
+                self.image = self.frames_walk[0]
+            self.rect = self.image.get_rect(
+                midbottom=(self.pos_x, self.settings.CHAO_Y)
+            )
 
     def definir_modo(self, modo: str):
         self.modo = modo

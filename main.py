@@ -14,22 +14,25 @@ class Jogo:
     def __init__(self):
         pygame.init()
         self.settings = Settings()
-        self.tela = pygame.display.set_mode(
-            (self.settings.LARGURA, self.settings.ALTURA)
-        )
+        self.tela_cheia = True
+        self._aplicar_modo_tela()
         pygame.display.set_caption(self.settings.TITULO)
         self.relogio = pygame.time.Clock()
 
         # Áudio
         pygame.mixer.init()
-        self.som_pulo = self._carregar_som(self.settings.SOM_PULO)
-        self.som_coletar = self._carregar_som(self.settings.SOM_COLETAR)
-        self.som_dano = self._carregar_som(self.settings.SOM_DANO)
+        self.som_pulo = self._carregar_som(self.settings.SOM_PULO, 0.7)
+        self.som_coletar = self._carregar_som(self.settings.SOM_COLETAR, 0.7)
+        self.som_dano = self._carregar_som(self.settings.SOM_DANO, 0.7)
+        self.som_kamehameha = self._carregar_som(self.settings.SOM_KAMEHAMEHA, 0.75)
 
-        if os.path.exists(self.settings.SOM_MUSICA):
-            pygame.mixer.music.load(self.settings.SOM_MUSICA)
-            pygame.mixer.music.set_volume(0.4)
+        arquivo_musica = self._encontrar_som(self.settings.SOM_MUSICA)
+        if arquivo_musica:
+            pygame.mixer.music.load(arquivo_musica)
+            pygame.mixer.music.set_volume(0.35)
             pygame.mixer.music.play(-1)
+        else:
+            print(f"[AVISO] Música não encontrada: {self.settings.SOM_MUSICA}")
 
         # Carrega os 3 planos de fundo em loop espelhado (sem corte seco)
         self.fundos: list[pygame.Surface] = []
@@ -83,9 +86,30 @@ class Jogo:
         self.ultimo_obstaculo_ms = 0
         self.esfera_pendente = False
 
-    def _carregar_som(self, caminho: str):
+    def _aplicar_modo_tela(self):
+        flags = pygame.FULLSCREEN | pygame.SCALED if self.tela_cheia else 0
+        self.tela = pygame.display.set_mode(
+            (self.settings.LARGURA, self.settings.ALTURA), flags
+        )
+
+    def _encontrar_som(self, caminho: str) -> str | None:
         if os.path.exists(caminho):
-            return pygame.mixer.Sound(caminho)
+            return caminho
+        base, _ = os.path.splitext(caminho)
+        for ext in (".wav", ".mp3", ".ogg"):
+            alternativa = base + ext
+            if os.path.exists(alternativa):
+                return alternativa
+        return None
+
+    def _carregar_som(
+        self, caminho: str, volume: float = 1.0
+    ) -> pygame.mixer.Sound | None:
+        arquivo = self._encontrar_som(caminho)
+        if arquivo:
+            som = pygame.mixer.Sound(arquivo)
+            som.set_volume(volume)
+            return som
         print(f"[AVISO] Som não encontrado: {caminho}")
         return None
 
@@ -134,6 +158,8 @@ class Jogo:
         return hitbox
 
     def iniciar_nova_campanha(self):
+        if self.som_kamehameha:
+            self.som_kamehameha.stop()
         self.settings.resetar_dinamicos()
         self.goku.resetar()
         self.score = 0
@@ -169,6 +195,14 @@ class Jogo:
             if event.type == pygame.QUIT:
                 pygame.quit()
                 sys.exit()
+
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_F11:
+                    self.tela_cheia = not self.tela_cheia
+                    self._aplicar_modo_tela()
+                elif event.key == pygame.K_ESCAPE and self.tela_cheia:
+                    self.tela_cheia = False
+                    self._aplicar_modo_tela()
 
             if self.estado == "MENU":
                 if event.type == pygame.MOUSEBUTTONDOWN and self.botao_play.foi_clicado(
@@ -288,6 +322,8 @@ class Jogo:
                 self.boss = Boss(self.settings, self.settings.saga_atual)
                 self.estado = "BOSS_CUTSCENE"
                 self.timer_estado_ms = agora
+                if self.som_kamehameha:
+                    self.som_kamehameha.play()
 
         elif self.estado == "BOSS_CUTSCENE":
             passado = agora - self.timer_estado_ms
@@ -299,8 +335,11 @@ class Jogo:
                 elif passado < 3400:
                     self.boss.derrotar()
                 else:
+                    if self.som_kamehameha:
+                        self.som_kamehameha.fadeout(200)
                     self.score += 200
                     if self.settings.avancar_saga():
+                        self.goku.definir_modo("parado")
                         self.estado = "TRANSICAO"
                         self.timer_estado_ms = agora
                     else:
@@ -325,7 +364,8 @@ class Jogo:
         if self.boss and self.estado == "BOSS_CUTSCENE":
             self.boss.desenhar(self.tela)
 
-        self.goku.desenhar(self.tela)
+        if self.estado != "TRANSICAO":
+            self.goku.desenhar(self.tela)
 
         if self.settings.MOSTRAR_HITBOX and self.estado in ("JOGANDO", "BOSS_ESPERA"):
             pygame.draw.rect(self.tela, (0, 255, 0), self._hitbox_goku(), 2)

@@ -7,7 +7,7 @@ class Settings:
         self.IMG_DIR = os.path.join(self.BASE_DIR, "assets", "imagens")
         self.SONS_DIR = os.path.join(self.BASE_DIR, "assets", "sons")
 
-        # Tela e FPS
+        # Resolução lógica fixa (o Pygame escala para tela cheia com pygame.SCALED)
         self.LARGURA = 900
         self.ALTURA = 450
         self.FPS = 60
@@ -46,18 +46,38 @@ class Settings:
             os.path.join(self.IMG_DIR, "bg_nivel3.jpg"),
         ]
 
-        # Sprites do Goku por fase (1: Criança, 2: Saiyajin, 3: Super Saiyajin)
+        # Sprites do Goku por fase
         self.IMGS_GOKU_POR_FASE = [
+            # Fase 1 - Saga Clássica (Goku Criança)
             {
-                "parado": os.path.join(self.IMG_DIR, f"goku{fase}_parado.png"),
+                "parado": os.path.join(self.IMG_DIR, "goku1_parado.png"),
                 "walk": [
-                    os.path.join(self.IMG_DIR, f"goku{fase}_walk{i}.png")
+                    os.path.join(self.IMG_DIR, f"goku1_walk{i}.png")
                     for i in range(1, 5)
                 ],
-                "jump": os.path.join(self.IMG_DIR, f"goku{fase}_jump.png"),
-                "kamehameha": os.path.join(self.IMG_DIR, f"goku{fase}_kamehameha.png"),
-            }
-            for fase in (1, 2, 3)
+                "jump": os.path.join(self.IMG_DIR, "goku1_jump.png"),
+                "kamehameha": os.path.join(self.IMG_DIR, "goku1_kamehameha.png"),
+            },
+            # Fase 2 - Saga Saiyajin (Goku Kaioken)
+            {
+                "parado": os.path.join(self.IMG_DIR, "goku2_parado.png"),
+                "walk": [
+                    os.path.join(self.IMG_DIR, f"goku2_walk{i}.png")
+                    for i in range(1, 5)
+                ],
+                "jump": os.path.join(self.IMG_DIR, "goku2_jump.png"),
+                "kamehameha": os.path.join(self.IMG_DIR, "goku2_kamehameha.png"),
+            },
+            # Fase 3 - Saga Freeza (Goku Super Saiyajin)
+            {
+                "parado": os.path.join(self.IMG_DIR, "goku3_parado.png"),
+                "walk": [
+                    os.path.join(self.IMG_DIR, f"goku3_walk{i}.png")
+                    for i in range(1, 5)
+                ],
+                "jump": os.path.join(self.IMG_DIR, "goku3_jump.png"),
+                "kamehameha": os.path.join(self.IMG_DIR, "goku3_kamehameha.png"),
+            },
         ]
 
         # Fallback caso os arquivos da Fase 1 ainda estejam sem número
@@ -79,7 +99,6 @@ class Settings:
         ]
         self.IMG_INIMIGO_FALLBACK = os.path.join(self.IMG_DIR, "inimigo.png")
 
-        # Esfera e Bosses (1 por fase)
         # Esferas do Dragão (1 a 7 estrelas) e Bosses (1 por fase)
         self.IMGS_ESFERAS = [
             os.path.join(self.IMG_DIR, f"esfera{i}.png") for i in range(1, 8)
@@ -96,6 +115,7 @@ class Settings:
         self.SOM_PULO = os.path.join(self.SONS_DIR, "pulo.wav")
         self.SOM_COLETAR = os.path.join(self.SONS_DIR, "coletar.wav")
         self.SOM_DANO = os.path.join(self.SONS_DIR, "dano.wav")
+        self.SOM_KAMEHAMEHA = os.path.join(self.SONS_DIR, "kamehameha.wav")
 
         # Sagas (3 fases)
         self.SAGAS = [

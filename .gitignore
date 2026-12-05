@@ -1,4 +1,18 @@
+# Cache e ambiente Python
 __pycache__/
 *.pyc
+.venv/
 venv/
 .vscode/
+
+# Scripts auxiliares e arquivos brutos usados só para gerar assets
+script.py
+criarfases23.py
+cortar_fases23.py
+robotizar_musica.py
+gerar_sfx.py
+cortar_sfx.py
+preparar_inimigo3.py
+sheet_*
+*_bruto.*
+*.zip
